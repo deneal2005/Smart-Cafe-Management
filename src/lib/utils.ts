@@ -50,4 +50,4 @@ export function inkFor(hex: string) {
   return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.057 ? "#ffffff" : "#141414";
 }
 
-export const titleCase = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+export const titleCase = (s: string) => (s === "whatsapp" ? "WhatsApp" : s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()));

@@ -148,3 +148,27 @@ export function parseWebhook(payload: unknown): { phoneNumberId?: string; messag
 /** Opt-out keywords honoured for marketing messages. */
 export const OPT_OUT = /^\s*(stop|unsubscribe|opt[\s-]?out|cancel)\s*$/i;
 export const OPT_IN = /^\s*(start|subscribe)\s*$/i;
+
+export type RemoteTemplate = { name: string; language: string; status: string; category: string };
+
+/** Reads template approval status from WhatsApp Manager (needs the WhatsApp Business Account id). */
+export async function listTemplates(
+  args: { config: WhatsAppConfig; secrets: WhatsAppSecrets; version: string },
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true; templates: RemoteTemplate[] } | { ok: false; error: string }> {
+  if (!args.config.wabaId) return { ok: false, error: "Add the WhatsApp Business Account ID to sync templates." };
+  const out: RemoteTemplate[] = [];
+  let url: string | undefined = `${graph(args.version)}/${args.config.wabaId}/message_templates?fields=name,language,status,category&limit=100`;
+  try {
+    for (let page = 0; url && page < 10; page++) {
+      const res: Response = await fetchImpl(url, { headers: { Authorization: `Bearer ${args.secrets.accessToken}` }, signal: AbortSignal.timeout(15_000) });
+      const json = (await res.json().catch(() => ({}))) as { data?: RemoteTemplate[]; paging?: { next?: string }; error?: { message?: string } };
+      if (!res.ok) return { ok: false, error: json.error?.message ?? `WhatsApp returned HTTP ${res.status}` };
+      out.push(...(json.data ?? []));
+      url = json.paging?.next;
+    }
+    return { ok: true, templates: out };
+  } catch (err) {
+    return { ok: false, error: `Could not reach WhatsApp: ${(err as Error).message}` };
+  }
+}
