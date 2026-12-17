@@ -1,3 +1,6 @@
+/** Wall-clock time for the current request (server components render once per request). */
+export const requestNow = () => Date.now();
+
 export function cn(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
 }

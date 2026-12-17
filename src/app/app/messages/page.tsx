@@ -8,7 +8,7 @@ import { getConnection } from "@/server/integrations";
 import { TEMPLATE_VARIABLES } from "@/server/services/messaging";
 import { Badge, Card, CardHeader, EmptyState, PageHeader, StatusDot, Table, type Tone } from "@/components/ui/surface";
 import { Button } from "@/components/ui/button";
-import { cn, formatDateTime, relativeTime, titleCase } from "@/lib/utils";
+import { cn, formatDateTime, relativeTime, requestNow, titleCase } from "@/lib/utils";
 import { gate } from "../guard";
 import { isUuid } from "../range";
 import { ConversationControls, ReplyBox, SyncButton, TemplateDialog } from "./client";
@@ -114,7 +114,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   </ol>
                   {ctx.can("conversations.handle") && (
                     <div className="border-t border-line px-5 py-4">
-                      <ReplyBox id={data.selected.c.id} windowOpen={!!data.selected.c.lastInboundAt && Date.now() - data.selected.c.lastInboundAt.getTime() < 24 * 3600_000} />
+                      <ReplyBox id={data.selected.c.id} windowOpen={!!data.selected.c.lastInboundAt && requestNow() - data.selected.c.lastInboundAt.getTime() < 24 * 3600_000} />
                     </div>
                   )}
                 </div>

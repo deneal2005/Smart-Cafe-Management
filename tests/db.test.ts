@@ -28,6 +28,18 @@ beforeAll(async () => {
 afterAll(closeDb);
 
 describe("tenant isolation (database policies)", () => {
+  it("has row-level security on every table that holds restaurant data", async () => {
+    // webhook_events is a global inbox (no tenant until resolved); platform_audit_logs is operator-only.
+    const r = await db.execute<{ table_name: string; rls: boolean }>(sql`
+      select c.table_name, cl.relrowsecurity as rls
+      from information_schema.columns c join pg_class cl on cl.relname = c.table_name
+      where c.table_schema = 'public' and c.column_name = 'restaurant_id'
+        and c.table_name not in ('webhook_events', 'platform_audit_logs')`);
+    const missing = r.rows.filter((x) => !x.rls).map((x) => x.table_name);
+    expect(r.rows.length).toBeGreaterThan(40);
+    expect(missing).toEqual([]);
+  });
+
   it("hides another tenant's customers even with a direct query", async () => {
     const bCustomer = await withTenant(B.restaurantId, (tx) =>
       findOrCreateCustomer(tx, { restaurantId: B.restaurantId, phone: "9876500001", name: "B guest", source: "portal" }),

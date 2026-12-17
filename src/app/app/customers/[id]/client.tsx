@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -57,9 +58,10 @@ export function AdjustPoints({ customerId }: { customerId: string }) {
 
 export function EraseCustomer({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   return (
     <Dialog title="Erase this guest's personal data" open={open} onOpenChange={setOpen} trigger={<Button size="sm" variant="quiet-danger">Erase personal data</Button>}>
-      <ActionForm action={eraseCustomer} extra={{ id }} success="Personal data erased" onSuccess={() => { setOpen(false); window.location.assign("/app/customers"); }} className="flex flex-col gap-4">
+      <ActionForm action={eraseCustomer} extra={{ id }} success="Personal data erased" onSuccess={() => { setOpen(false); router.push("/app/customers"); }} className="flex flex-col gap-4">
         <p className="text-[14px] text-fg-2">
           Name, phone, email, birthday and notes are removed, all messaging consent is withdrawn, and the guest is signed out of the portal. Totals such as points issued and bills stay in your records without the person attached. This cannot be undone.
         </p>

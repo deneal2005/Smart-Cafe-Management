@@ -22,7 +22,7 @@ export async function previewAudience(tx: Tx, a: { segmentId: string | null; tem
   const purpose = t.category === "marketing" ? "marketing" : "transactional";
   const rules = await rulesFor(tx, a.segmentId);
   const c = schema.customers;
-  const consent = sql`(select status from customer_consents cc where cc.customer_id = ${c.id} and cc.channel = 'whatsapp' and cc.purpose = ${purpose} order by cc.created_at desc limit 1)`;
+  const consent = sql`(select status::text from customer_consents cc where cc.customer_id = ${c.id} and cc.channel = 'whatsapp' and cc.purpose = ${purpose} order by cc.created_at desc limit 1)`;
   const [row] = await tx
     .select({
       inSegment: sql<number>`count(*)::int`,

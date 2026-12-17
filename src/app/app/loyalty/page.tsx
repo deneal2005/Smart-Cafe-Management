@@ -5,7 +5,7 @@ import { requireRestaurant } from "@/server/auth/context";
 import { schema, withTenant } from "@/server/db";
 import { Badge, Card, CardHeader, Chit, EmptyState, PageHeader, Table } from "@/components/ui/surface";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatDateTime, formatNumber, titleCase } from "@/lib/utils";
+import { formatDate, formatDateTime, formatNumber, requestNow, titleCase } from "@/lib/utils";
 import { gate } from "../guard";
 import { CancelVoucherButton, NewRewardButton, ProgramForm, RewardDialog } from "./client";
 
@@ -129,7 +129,7 @@ export default async function LoyaltyPage() {
             ))}
           </tbody>
         </Table>
-        {p.pointsExpiryDays && <p className="border-t border-line px-5 py-3 text-[12px] text-fg-3">Expired points are removed by the nightly job, oldest first. Next review {formatDate(new Date(Date.now() + 86_400_000), tz)}.</p>}
+        {p.pointsExpiryDays && <p className="border-t border-line px-5 py-3 text-[12px] text-fg-3">Expired points are removed by the nightly job, oldest first. Next review {formatDate(new Date(requestNow() + 86_400_000), tz)}.</p>}
       </Card>
     </>
   );

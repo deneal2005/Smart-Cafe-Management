@@ -36,13 +36,16 @@ export function ReserveFlow(p: {
   const [date, setDate] = useState(p.today);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [closed, setClosed] = useState(false);
-  const [time, setTime] = useState<string | null>(null);
+  // The picked time belongs to one branch/date/party query; changing any of them clears it.
+  const queryKey = `${branchId}|${date}|${party}`;
+  const [picked, setPicked] = useState<{ key: string; time: string } | null>(null);
+  const time = picked?.key === queryKey ? picked.time : null;
+  const setTime = (t: string) => setPicked({ key: queryKey, time: t });
   const [loading, start] = useTransition();
   const [done, setDone] = useState<{ reference: string; status: string; startsAt: string } | null>(null);
   const [manage, setManage] = useState(false);
 
   useEffect(() => {
-    setTime(null);
     start(async () => {
       const r = await getSlots(p.slug, { branchId, date, party });
       if (r.ok) {

@@ -9,10 +9,7 @@ export function CountUp({ value, format = (n: number) => n.toLocaleString("en-IN
   const [shown, setShown] = useState(reduce ? value : 0);
   const from = useRef(reduce ? value : 0);
   useEffect(() => {
-    if (reduce) {
-      setShown(value);
-      return;
-    }
+    if (reduce) return;
     const controls = animate(from.current, value, {
       duration: 0.9,
       ease: [0.22, 1, 0.36, 1],
@@ -21,5 +18,5 @@ export function CountUp({ value, format = (n: number) => n.toLocaleString("en-IN
     from.current = value;
     return () => controls.stop();
   }, [value, reduce]);
-  return <span className={className}>{format(shown)}</span>;
+  return <span className={className}>{format(reduce ? value : shown)}</span>;
 }

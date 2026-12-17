@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DropdownMenu } from "radix-ui";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -181,8 +181,6 @@ function Footer({ user, trialNote }: Pick<SidebarProps, "user" | "trialNote">) {
 
 export function Sidebar(props: SidebarProps) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
   return (
     <>
       <aside className="no-print sticky top-0 hidden h-dvh w-[256px] shrink-0 flex-col overflow-y-auto border-r border-line px-3 py-4 lg:flex">

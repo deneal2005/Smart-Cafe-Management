@@ -3,7 +3,7 @@ import { desc, eq, gte, sql } from "drizzle-orm";
 import { db, schema, withPlatform } from "@/server/db";
 import { requirePlatform } from "@/server/platform";
 import { Badge, Card, CardHeader, PageHeader, Table } from "@/components/ui/surface";
-import { formatDateTime, titleCase } from "@/lib/utils";
+import { formatDateTime, requestNow, titleCase } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Platform · Health" };
 
@@ -13,7 +13,7 @@ export default async function HealthPage() {
     conns: (await tx.execute<{ restaurant_id: string; provider: string; status: string; last_error: string | null; last_checked_at: string | null }>(sql`select * from platform_integration_health()`)).rows,
     names: await tx.select({ id: schema.restaurants.id, name: schema.restaurants.name }).from(schema.restaurants),
   }));
-  const since = new Date(Date.now() - 7 * 86_400_000);
+  const since = new Date(requestNow() - 7 * 86_400_000);
   const hooks = await db.select({ status: schema.webhookEvents.status, valid: schema.webhookEvents.signatureValid, n: sql<number>`count(*)::int` }).from(schema.webhookEvents).where(gte(schema.webhookEvents.receivedAt, since)).groupBy(schema.webhookEvents.status, schema.webhookEvents.signatureValid);
   const failures = await db.select().from(schema.webhookEvents).where(eq(schema.webhookEvents.status, "failed")).orderBy(desc(schema.webhookEvents.receivedAt)).limit(20);
   const name = new Map(data.names.map((n) => [n.id, n.name]));

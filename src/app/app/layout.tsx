@@ -1,5 +1,6 @@
 import { listMyRestaurants, requireRestaurant } from "@/server/auth/context";
 import { ROLE_LABELS } from "@/server/auth/permissions";
+import { requestNow } from "@/lib/utils";
 import { NAV } from "./nav";
 import { Sidebar } from "./sidebar";
 
@@ -14,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   })).filter((g) => g.items.length);
 
   const e = ctx.entitlements;
-  const days = e.trialEndsAt ? Math.ceil((e.trialEndsAt.getTime() - Date.now()) / 86_400_000) : null;
+  const days = e.trialEndsAt ? Math.ceil((e.trialEndsAt.getTime() - requestNow()) / 86_400_000) : null;
   const trialNote =
     e.status === "trialing" && days !== null && days > 0
       ? `Trial: ${days} ${days === 1 ? "day" : "days"} left on ${e.planName}`

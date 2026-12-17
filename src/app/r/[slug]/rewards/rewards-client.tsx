@@ -7,7 +7,7 @@ import { Copy, Gift, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { CountUp } from "@/components/count-up";
 import { Dialog } from "@/components/ui/dialog";
-import { ActionForm, Field, Input, SubmitButton, Switch } from "@/components/ui/form";
+import { ActionForm, Field, Input, Switch } from "@/components/ui/form";
 import { cn, formatDate } from "@/lib/utils";
 import { joinRewards, leaveDevice, redeem, requestCode, setOffersConsent, verifyCode } from "../actions";
 
