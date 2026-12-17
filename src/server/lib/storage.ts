@@ -6,8 +6,11 @@ import { DomainError } from "@/server/errors";
 import { hmac, safeEqualHex } from "./crypto";
 
 /**
- * Local-disk object storage with separate public and private areas.
- * shortcut: single-node disk; swap for S3/R2 (same put/get signature) before running more than one instance.
+ * Object storage with separate public and private areas. Two backends behind one put/get pair:
+ * - Supabase Storage when SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set (required on
+ *   serverless hosts such as Vercel, where the local disk does not persist). The bucket is
+ *   private; files are always served through the app's own routes, which apply the access rules.
+ * - Local disk under STORAGE_DIR otherwise (single-node development).
  */
 const MAX_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -33,13 +36,38 @@ export async function putImage(restaurantId: string, visibility: "public" | "pri
   const sha = createHash("sha256").update(buf).digest("hex");
   const key = `${visibility}/${restaurantId}/${crypto.randomUUID()}.${IMAGE_TYPES[mime]}`;
   const full = resolveKey(key);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, buf);
+  const remote = supabaseStorage();
+  if (remote) {
+    const res = await fetch(remote.objectUrl(key), {
+      method: "POST",
+      headers: { ...remote.headers, "Content-Type": mime, "x-upsert": "false" },
+      body: new Uint8Array(buf),
+    });
+    if (!res.ok) throw new Error(`storage upload failed: ${res.status} ${await res.text().catch(() => "")}`);
+  } else {
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, buf);
+  }
   return { key, mime, size: buf.length, sha256: sha };
 }
 
 export async function readObject(key: string) {
-  return readFile(resolveKey(key));
+  const full = resolveKey(key);
+  const remote = supabaseStorage();
+  if (!remote) return readFile(full);
+  const res = await fetch(remote.objectUrl(key), { headers: remote.headers, cache: "no-store" });
+  if (!res.ok) throw new Error(`storage read failed: ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+function supabaseStorage() {
+  const { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: serviceKey, SUPABASE_STORAGE_BUCKET: bucket } = env();
+  if (!url || !serviceKey) return null;
+  return {
+    headers: { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey },
+    // Keys are validated by resolveKey (no slashes beyond the two fixed segments, no dots-only parts).
+    objectUrl: (key: string) => `${url.replace(/\/$/, "")}/storage/v1/object/${bucket}/${key}`,
+  };
 }
 
 /** Time-limited URL for a private file. */

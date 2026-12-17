@@ -50,7 +50,7 @@ Phases 0–3 of the brief are built, plus the commercial parts of Phase 6 (plans
 
 - **Email**: password reset works only with `DEV_ECHO_CODES=true` (development). In production the screen says so and asks the user to contact support. Staff invites use a one-time link the inviter copies.
 - **OTP in production** requires a connected WhatsApp account with an approved `otp_code` authentication template. Without it, existing guests cannot sign in on a new device (new guests can still join; staff find them by phone).
-- **Storage** is local disk (`STORAGE_DIR`); move to S3/R2 before running more than one instance.
+- **Storage** is Supabase Storage when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set, otherwise local disk (`STORAGE_DIR`, single instance only).
 - **Rate limiting** is in-memory per instance.
 - **Phone numbers** are normalised for IN, AE, GB, US and SG only.
 - **Opening hours** cannot cross midnight; split late sessions across two days.
