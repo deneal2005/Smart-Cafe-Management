@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Treats an empty variable (`KEY=` in .env files and host dashboards) as unset. */
+const optional = <T extends z.ZodType>(t: T) => z.preprocess((v) => (v === "" ? undefined : v), t.optional());
+
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_URL: z.url(),
@@ -14,6 +17,10 @@ const schema = z.object({
     .optional()
     .transform((v) => v === "true"),
   STORAGE_DIR: z.string().default("./.storage"),
+  /** Supabase Storage for uploads. Both must be set to use it; otherwise files go to STORAGE_DIR. */
+  SUPABASE_URL: optional(z.url()),
+  SUPABASE_SERVICE_ROLE_KEY: optional(z.string().min(20)),
+  SUPABASE_STORAGE_BUCKET: z.string().default("regulars-files"),
   WHATSAPP_APP_SECRET: z.string().optional(),
   WHATSAPP_VERIFY_TOKEN: z.string().optional(),
   WHATSAPP_GRAPH_VERSION: z.string().default("v21.0"),

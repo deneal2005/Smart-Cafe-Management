@@ -7,6 +7,19 @@
 - A persistent disk for `STORAGE_DIR` (single instance), or replace `src/server/lib/storage.ts` with S3/R2 before running several instances
 - One always-on worker process, or a scheduler that calls `/api/cron`
 
+## Supabase + Vercel
+
+This is the hosted setup the project uses. Supabase provides Postgres and file storage; the app keeps its own auth and row-level security model (it does not use Supabase Auth or the Supabase Data API).
+
+1. **Database.** In the Supabase project, create the two roles below (SQL editor, as `postgres`), then `GRANT CREATE, USAGE ON SCHEMA public TO regulars_owner; GRANT CREATE ON DATABASE postgres TO regulars_owner; GRANT USAGE ON SCHEMA extensions TO regulars_owner, regulars_app;` and `CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA extensions;`. Connect through the Supavisor pooler with the user name `role.projectref`:
+   - `MIGRATION_DATABASE_URL`: session pooler, port **5432**.
+   - `DATABASE_URL`: transaction pooler, port **6543** (right for serverless; the app only uses transaction-scoped settings).
+   - Append `?sslmode=require&uselibpqcompat=true` to both.
+   The tables are created by `regulars_owner`, so Supabase's `anon` and `authenticated` API roles get no privileges on them.
+2. **Storage.** Create a private bucket `regulars-files` (5 MB limit, JPEG/PNG/WebP). Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and optionally `SUPABASE_STORAGE_BUCKET`. Files are always served through `/media/{id}` and `/api/files/{id}`, which apply the access rules, so the bucket stays private.
+3. **Vercel.** `vercel.json` pins functions to `bom1` (Mumbai, next to Supabase `ap-south-1`) and schedules the daily job pass. Set every variable from `.env.example` in the project (Production and Preview), with `APP_URL` set to the deployment's https URL and `DEV_ECHO_CODES` unset. Vercel Cron sends `GET /api/cron` with `Authorization: Bearer $CRON_SECRET` automatically.
+4. **Per-minute jobs** (message delivery, automations, campaigns). Vercel Hobby crons run at most once a day. Either use Vercel Pro and add a `* * * * *` cron for `/api/cron`, or schedule it from Supabase with `pg_cron` + `pg_net` (`net.http_post` to `{APP_URL}/api/cron` with the bearer header).
+
 ## Database roles
 
 Create two roles with strong passwords (see `scripts/db-bootstrap.sql` for the shape):

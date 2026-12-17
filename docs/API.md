@@ -13,7 +13,7 @@ Mutations from the UI are React Server Actions (POST with Next.js origin checks)
 | `GET /api/customers/{id}/export` | session + `customers.privacy` | Data-access export (JSON), audited |
 | `GET /api/webhooks/whatsapp/{key}` | Meta verify token | Subscription handshake |
 | `POST /api/webhooks/whatsapp/{key}` | `X-Hub-Signature-256` | Delivery receipts and inbound messages; body hash dedupe; unsigned/forged → 401 and nothing processed |
-| `POST /api/cron[?daily=1]` | `Bearer CRON_SECRET` | Runs the job pass |
+| `GET` or `POST /api/cron[?daily=1]` | `Bearer CRON_SECRET` | Runs the job pass (GET is what Vercel Cron sends) |
 | `GET /api/health` | public | Liveness + database check |
 
 ## Public portal actions (`src/app/r/[slug]/actions.ts`)
