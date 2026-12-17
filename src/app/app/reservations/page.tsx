@@ -12,6 +12,7 @@ import { cn, formatTime, titleCase } from "@/lib/utils";
 import { gate } from "../guard";
 import { isUuid } from "../range";
 import { NewReservation, NoteEditor, StatusActions } from "./client";
+import { DateJump } from "./date-jump";
 
 export const metadata: Metadata = { title: "Reservations" };
 const TONE: Record<string, Tone> = { pending: "warning", confirmed: "accent", seated: "positive", completed: "neutral", cancelled: "neutral", no_show: "negative" };
@@ -39,7 +40,16 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
     const tables = await tx.select({ id: schema.diningTables.id, label: schema.diningTables.label, branchId: schema.diningTables.branchId, capacity: schema.diningTables.capacity }).from(schema.diningTables).where(eq(schema.diningTables.isActive, true));
     const holds = await reservationTablesFor(tx, rows.map((x) => x.r.id));
     const [{ pending }] = await tx.select({ pending: sql<number>`count(*)::int` }).from(schema.reservations).where(and(eq(schema.reservations.status, "pending"), gte(schema.reservations.startsAt, new Date())));
-    return { branches, branchId, rows, tables, holds, pending };
+    // When the chosen day is empty, point staff at the next day that has bookings.
+    const [next] = rows.length
+      ? []
+      : await tx
+          .select({ startsAt: schema.reservations.startsAt })
+          .from(schema.reservations)
+          .where(and(gte(schema.reservations.startsAt, to), sql`${schema.reservations.status} not in ('cancelled','no_show')`, branchId ? eq(schema.reservations.branchId, branchId) : undefined))
+          .orderBy(asc(schema.reservations.startsAt))
+          .limit(1);
+    return { branches, branchId, rows, tables, holds, pending, nextDate: next ? localDate(next.startsAt, tz) : null };
   });
 
   const covers = data.rows.filter((x) => !["cancelled", "no_show"].includes(x.r.status)).reduce((n, x) => n + x.r.partySize, 0);
@@ -56,11 +66,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Button asChild size="sm" variant="ghost"><Link href={nav(addDays(date, -1))} aria-label="Previous day"><ChevronLeft className="size-4" strokeWidth={1.5} /></Link></Button>
-          <form action="/app/reservations" className="flex items-center gap-2">
-            {data.branchId && <input type="hidden" name="branch" value={data.branchId} />}
-            <input type="date" name="date" defaultValue={date} aria-label="Date" className="h-8 rounded-[8px] border border-line-strong bg-surface px-2 text-[13px]" />
-            <Button size="sm" type="submit">Go</Button>
-          </form>
+          <DateJump date={date} branchId={data.branchId} />
           <Button asChild size="sm" variant="ghost"><Link href={nav(addDays(date, 1))} aria-label="Next day"><ChevronRight className="size-4" strokeWidth={1.5} /></Link></Button>
           {date !== today && <Button asChild size="sm"><Link href={nav(today)}>Today</Link></Button>}
         </div>
@@ -80,14 +86,29 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
           <span className="tnum font-mono text-[12px] text-fg-3">{data.rows.length} bookings · {covers} covers</span>
         </div>
         {data.rows.length === 0 ? (
-          <EmptyState icon={<CalendarDays />} title="No bookings on this day">New bookings from the portal appear here as soon as they are made.</EmptyState>
+          <EmptyState
+            icon={<CalendarDays />}
+            title="No bookings on this day"
+            action={
+              data.nextDate && (
+                <Button asChild size="sm">
+                  <Link href={nav(data.nextDate)}>
+                    Next booking: {new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${data.nextDate}T00:00:00Z`))}
+                    <ChevronRight className="size-4" strokeWidth={1.5} aria-hidden />
+                  </Link>
+                </Button>
+              )
+            }
+          >
+            New bookings from the portal appear here as soon as they are made.
+          </EmptyState>
         ) : (
           <ul className="divide-y divide-line">
             {data.rows.map(({ r, visits }) => {
               const tables = data.holds.filter((h) => h.reservationId === r.id);
               const inactive = ["cancelled", "no_show", "completed"].includes(r.status);
               return (
-                <li key={r.id} className={cn("grid grid-cols-[64px_1fr_auto] items-start gap-4 px-5 py-3", inactive && "opacity-60")}>
+                <li key={r.id} className={cn("grid grid-cols-[52px_1fr] items-start gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[64px_1fr_auto] sm:gap-4 sm:px-5", inactive && "opacity-60")}>
                   <span className="tnum pt-0.5 font-mono text-[15px]">{formatTime(r.startsAt, tz)}</span>
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2 text-[14px]">
@@ -106,7 +127,12 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
                     {r.internalNotes && <p className="mt-1 rounded-[6px] bg-warning-soft px-2 py-1 text-[12px] text-warning">{r.internalNotes}</p>}
                     {ctx.can("reservations.manage") && <NoteEditor id={r.id} value={r.internalNotes} />}
                   </div>
-                  {ctx.can("reservations.manage") && <StatusActions id={r.id} status={r.status} />}
+                  {ctx.can("reservations.manage") && (
+                    // Below the details on phones so the guest line keeps its width; to the right from sm up.
+                    <div className="col-start-2 sm:col-start-3 sm:row-start-1">
+                      <StatusActions id={r.id} status={r.status} />
+                    </div>
+                  )}
                 </li>
               );
             })}

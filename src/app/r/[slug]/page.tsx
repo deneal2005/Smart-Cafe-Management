@@ -44,7 +44,7 @@ export default async function PortalHome({ params, searchParams }: { params: Pro
     <>
       <Track slug={slug} type="portal.visit" />
       <header className="relative">
-        <div className="relative h-[220px] overflow-hidden bg-brand">
+        <div className={`relative overflow-hidden bg-brand ${cover ? "h-[220px]" : "brand-hero h-[160px]"}`}>
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
@@ -82,20 +82,31 @@ export default async function PortalHome({ params, searchParams }: { params: Pro
       )}
 
       <section aria-label="What you can do" className="mt-6 grid grid-cols-2 gap-3 px-5">
-        {tiles.map((t, i) => (
-          <Link
-            key={t.href}
-            href={t.href}
-            className={`group flex rounded-[16px] p-4 transition-transform duration-150 active:scale-[0.98] ${i === 0 ? "col-span-2 min-h-[88px] flex-row items-center bg-brand text-brand-ink" : "min-h-[112px] flex-col justify-between border border-line bg-surface"}`}
-          >
-            <t.icon className={`size-6 ${i === 0 ? "" : "text-brand"}`} strokeWidth={1.5} aria-hidden />
-            <span className={i === 0 ? "ml-4 flex-1" : ""}>
-              <span className="block text-[16px] font-medium leading-5">{t.title}</span>
-              <span className={`mt-0.5 block text-[13px] leading-[18px] ${i === 0 ? "opacity-80" : "text-fg-2"}`}>{t.sub}</span>
-            </span>
-            {i === 0 && <ChevronRight className="size-5 opacity-80" strokeWidth={1.5} aria-hidden />}
-          </Link>
-        ))}
+        {tiles.map((t, i) => {
+          const lead = i === 0;
+          // An odd tile out at the end takes the full row instead of leaving a gap.
+          const wide = !lead && i === tiles.length - 1 && tiles.length % 2 === 0;
+          return (
+            <Link
+              key={t.href}
+              href={t.href}
+              className={`group flex rounded-[16px] p-4 transition-[transform,border-color] duration-150 active:scale-[0.98] ${
+                lead
+                  ? "col-span-2 min-h-[88px] flex-row items-center bg-brand text-brand-ink"
+                  : wide
+                    ? "col-span-2 flex-row items-center border border-line bg-surface hover:border-line-strong"
+                    : "min-h-[112px] flex-col justify-between border border-line bg-surface hover:border-line-strong"
+              }`}
+            >
+              <t.icon className={`size-6 shrink-0 ${lead ? "" : "text-brand"}`} strokeWidth={1.5} aria-hidden />
+              <span className={lead || wide ? "ml-4 flex-1 first:ml-0" : ""}>
+                <span className="block text-[16px] font-medium leading-5">{t.title}</span>
+                <span className={`mt-0.5 block text-[13px] leading-[18px] ${lead ? "opacity-80" : "text-fg-2"}`}>{t.sub}</span>
+              </span>
+              {(lead || wide) && <ChevronRight className={`size-5 ${lead ? "opacity-80" : "text-fg-3"}`} strokeWidth={1.5} aria-hidden />}
+            </Link>
+          );
+        })}
       </section>
 
       {(f?.wifi !== false && s?.wifiSsid) || (f?.review !== false && s?.googleReviewUrl) ? (

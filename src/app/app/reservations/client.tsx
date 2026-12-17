@@ -19,7 +19,7 @@ export function StatusActions({ id, status }: { id: string; status: string }) {
   const { run, pending } = useAction();
   const acts = NEXT[status] ?? [];
   return (
-    <div className="flex flex-wrap justify-end gap-1">
+    <div className="flex flex-wrap justify-start gap-1 sm:justify-end">
       {acts.map((a, i) => (
         <Button
           key={a.to}
