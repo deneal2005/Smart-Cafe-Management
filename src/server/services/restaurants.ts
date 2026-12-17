@@ -96,6 +96,7 @@ export async function provisionRestaurant(tx: Tx, restaurantId: string, ownerUse
     [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ restaurantId, branchId: branch.id, weekday, opens: "11:00", closes: "23:00" })),
   );
   await createLink(tx, { restaurantId, scope: "restaurant", label: "Restaurant link" });
+  await createLink(tx, { restaurantId, scope: "branch", branchId: branch.id, label: branch.name });
   const templates = await tx
     .insert(schema.messageTemplates)
     .values(DEFAULT_TEMPLATES.map((t) => ({ ...t, restaurantId, channel: "whatsapp", language: "en" })))
