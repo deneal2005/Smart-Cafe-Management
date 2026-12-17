@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { db, schema, withTenant } from "@/server/db";
 import { logger } from "@/server/lib/logger";
 import { runDueExecutions, scheduleTimedTriggers } from "./services/automation";
-import { expirePoints } from "./services/loyalty";
+import { awardBirthdayBonuses, expirePoints } from "./services/loyalty";
 import { claimDueMessages, deliverClaimed } from "./services/messaging";
 
 /**
@@ -20,6 +20,7 @@ export async function runJobs(opts: { daily?: boolean } = {}) {
       if (opts.daily) {
         summary.scheduled += await withTenant(restaurantId, (tx) => scheduleTimedTriggers(tx, restaurantId, r.tz));
         summary.expired += await withTenant(restaurantId, (tx) => expirePoints(tx, restaurantId));
+        await withTenant(restaurantId, (tx) => awardBirthdayBonuses(tx, restaurantId, r.tz));
       }
       summary.executions += await withTenant(restaurantId, (tx) => runDueExecutions(tx, restaurantId));
       const claimed = await withTenant(restaurantId, (tx) => claimDueMessages(tx));

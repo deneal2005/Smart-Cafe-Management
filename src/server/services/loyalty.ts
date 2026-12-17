@@ -530,3 +530,21 @@ export async function expiringSoon(tx: Tx, customerId: string, balance: number, 
     .where(eq(schema.loyaltyTransactions.customerId, customerId));
   return { points: computeExpiringPoints(t.lots, t.debits, balance), nextExpiry: t.nextExpiry ? new Date(t.nextExpiry) : null };
 }
+
+/** Daily: members whose shared birthday is today (restaurant time) get the configured bonus once a year. */
+export async function awardBirthdayBonuses(tx: Tx, restaurantId: string, tz: string) {
+  const program = await getProgram(tx, restaurantId);
+  if (!program.isEnabled || program.birthdayBonus <= 0) return 0;
+  const r = await tx.execute<{ id: string; year: string }>(sql`
+    select c.id, extract(year from now() at time zone ${tz})::text as year
+    from customers c join loyalty_accounts a on a.customer_id = c.id
+    where c.anonymized_at is null
+      and c.birth_month = extract(month from now() at time zone ${tz})
+      and c.birth_day = extract(day from now() at time zone ${tz})`);
+  let n = 0;
+  for (const row of r.rows) {
+    const res = await awardBonus(tx, { restaurantId, customerId: row.id, points: program.birthdayBonus, key: `birthday:${row.id}:${row.year}`, reason: "Birthday bonus" });
+    if (res && !res.duplicate) n++;
+  }
+  return n;
+}
