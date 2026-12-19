@@ -1,3 +1,5 @@
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/fraunces/wght-italic.css";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/schibsted-grotesk";
 import "@fontsource/ibm-plex-mono/400.css";

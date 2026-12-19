@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { DropdownMenu } from "radix-ui";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { Dialog, DropdownMenu } from "radix-ui";
+import { motion } from "motion/react";
 import {
   BarChart3,
   BookOpen,
@@ -74,7 +74,7 @@ function NavList({ groups, onNavigate }: { groups: SidebarProps["groups"]; onNav
     <nav aria-label="Main" className="flex flex-col">
       {groups.map((g, gi) => (
         <div key={g.label ?? gi} className={cn(gi > 0 && "mt-5")}>
-          {g.label && <p className="mb-2 px-2.5 text-[12px] text-fg-3">{g.label}</p>}
+          {g.label && <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-widest text-fg-3">{g.label}</p>}
           <ul className="flex flex-col gap-0.5">
             {g.items.map((item) => {
               const Icon = ICONS[item.icon as keyof typeof ICONS] ?? LayoutGrid;
@@ -84,7 +84,7 @@ function NavList({ groups, onNavigate }: { groups: SidebarProps["groups"]; onNav
                   {on && (
                     <motion.span
                       layoutId="nav-active"
-                      className="absolute inset-0 rounded-[8px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),inset_0_0_0_1px_var(--line)]"
+                      className="absolute inset-0 rounded-[11px] bg-[#253f34]"
                       transition={{ type: "spring", stiffness: 500, damping: 40 }}
                     />
                   )}
@@ -93,13 +93,13 @@ function NavList({ groups, onNavigate }: { groups: SidebarProps["groups"]; onNav
                     onClick={onNavigate}
                     aria-current={on ? "page" : undefined}
                     className={cn(
-                      "relative flex h-8 items-center gap-2.5 rounded-[8px] px-2.5 text-[14px] transition-colors duration-150",
-                      on ? "text-fg" : "text-fg-2 hover:bg-raised hover:text-fg",
+                      "relative flex h-10 lg:h-9 items-center gap-2.5 rounded-[8px] px-2.5 text-[14px] transition-colors duration-150",
+                      on ? "font-semibold text-white" : "text-fg-2 hover:bg-raised hover:text-fg",
                     )}
                   >
-                    <Icon className={cn("size-4 shrink-0", on ? "text-accent" : "text-fg-3")} strokeWidth={1.5} aria-hidden />
+                    <Icon className={cn("size-4 shrink-0", on ? "text-[#ffcd9e]" : "text-fg-3")} strokeWidth={1.5} aria-hidden />
                     <span className="truncate">{item.label}</span>
-                    {item.locked && <Lock className="ml-auto size-3.5 text-fg-3" strokeWidth={1.5} aria-label="Not in your plan" />}
+                    {item.locked && <Lock className="ml-auto size-3.5" strokeWidth={1.5} aria-label="Not in your plan" />}
                   </Link>
                 </li>
               );
@@ -181,9 +181,15 @@ function Footer({ user, trialNote }: Pick<SidebarProps, "user" | "trialNote">) {
 
 export function Sidebar(props: SidebarProps) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
   return (
     <>
-      <aside className="no-print sticky top-0 hidden h-dvh w-[256px] shrink-0 flex-col overflow-y-auto border-r border-line px-3 py-4 lg:flex">
+      <aside className="no-print sticky top-0 hidden bg-surface h-dvh w-[256px] shrink-0 flex-col overflow-y-auto border-r border-line px-3 py-4 lg:flex">
         <RestaurantSwitcher restaurant={props.restaurant} restaurants={props.restaurants} />
         <div className="mt-5">
           <NavList groups={props.groups} />
@@ -191,38 +197,28 @@ export function Sidebar(props: SidebarProps) {
         <Footer user={props.user} trialNote={props.trialNote} />
       </aside>
 
-      <div className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur lg:hidden">
-        <button type="button" onClick={() => setOpen(true)} className="grid size-9 cursor-pointer place-items-center rounded-[8px] hover:bg-raised" aria-label="Open menu">
-          <Menu className="size-5" strokeWidth={1.5} />
-        </button>
-        <span className="truncate text-[15px] font-medium">{props.restaurant.name}</span>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div className="fixed inset-0 z-40 bg-black/30 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
-            <motion.aside
-              role="dialog"
-              aria-modal="true"
-              aria-label="Menu"
-              className="fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col overflow-y-auto bg-bg px-3 py-4 shadow-float lg:hidden"
-              initial={{ x: -300 }}
-              animate={{ x: 0 }}
-              exit={{ x: -300, transition: { duration: 0.2 } }}
-              transition={{ type: "spring", stiffness: 420, damping: 40 }}
-            >
-              <div className="mb-4 flex items-center justify-between">
-                <RestaurantSwitcher restaurant={props.restaurant} restaurants={props.restaurants} />
-                <button type="button" onClick={() => setOpen(false)} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-[8px] hover:bg-raised" aria-label="Close menu">
-                  <X className="size-5" strokeWidth={1.5} />
-                </button>
-              </div>
-              <NavList groups={props.groups} onNavigate={() => setOpen(false)} />
-              <Footer user={props.user} trialNote={props.trialNote} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <div className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur lg:hidden">
+          <Dialog.Trigger className="grid size-11 cursor-pointer place-items-center rounded-xl bg-raised" aria-label="Open menu">
+            <Menu className="size-5" />
+          </Dialog.Trigger>
+          <span className="truncate text-[16px] font-semibold">{props.restaurant.name}</span>
+        </div>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
+          <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 flex w-[min(90vw,320px)] flex-col overflow-y-auto bg-surface px-3 pb-5 shadow-float">
+            <Dialog.Title className="sr-only">Menu</Dialog.Title>
+            <div className="sticky top-0 z-10 mb-2 flex items-center justify-between gap-2 border-b border-line bg-surface py-3">
+              <RestaurantSwitcher restaurant={props.restaurant} restaurants={props.restaurants} />
+              <Dialog.Close className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl hover:bg-raised" aria-label="Close menu">
+                <X className="size-5" />
+              </Dialog.Close>
+            </div>
+            <NavList groups={props.groups} onNavigate={() => setOpen(false)} />
+            <Footer user={props.user} trialNote={props.trialNote} />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </>
   );
 }

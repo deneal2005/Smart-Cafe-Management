@@ -1,14 +1,14 @@
 import { cn } from "@/lib/utils";
 
 export function Card({ className, children, as: As = "section" }: { className?: string; children: React.ReactNode; as?: "section" | "div" | "article" }) {
-  return <As className={cn("rounded-[14px] border border-line bg-surface shadow-[var(--shadow-sm)]", className)}>{children}</As>;
+  return <As className={cn("rounded-[18px] border border-line bg-surface shadow-[0_3px_12px_-6px_rgb(40_27_20/0.09)]", className)}>{children}</As>;
 }
 
 export function CardHeader({ title, description, action, className }: { title: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex items-start justify-between gap-4 border-b border-line px-5 py-4", className)}>
       <div className="min-w-0">
-        <h2 className="text-[15px] font-medium leading-5">{title}</h2>
+        <h2 className="text-[16px] font-semibold leading-5 tracking-tight">{title}</h2>
         {description && <p className="mt-1 text-[13px] text-fg-2">{description}</p>}
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
@@ -20,7 +20,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[26px] font-medium leading-[1.15] tracking-[-0.01em]">{title}</h1>
+        <h1 className="font-serif text-[32px] font-semibold leading-[1.15] tracking-[-0.04em] sm:text-[38px]">{title}</h1>
         {description && <p className="mt-1.5 max-w-[60ch] text-[14px] text-fg-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

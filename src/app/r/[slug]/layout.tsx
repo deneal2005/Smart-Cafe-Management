@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import "@fontsource-variable/fraunces";
 import { loadPortal } from "@/server/portal";
 import { publicFileUrl } from "@/server/lib/storage";
 import { inkFor } from "@/lib/utils";
@@ -49,8 +48,8 @@ export default async function PortalLayout({ children, params }: { children: Rea
 
   const f = s?.features;
   return (
-    <div style={style} className="min-h-dvh bg-[#f4f3f0]">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-bg sm:shadow-[0_0_0_1px_var(--line)]">
+    <div style={style} className="guest min-h-dvh">
+      <div className="mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-bg sm:shadow-float">
         <div className="flex-1 pb-[calc(76px+env(safe-area-inset-bottom))]">{children}</div>
         <PortalNav
           slug={slug}

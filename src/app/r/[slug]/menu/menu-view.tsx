@@ -79,13 +79,17 @@ export function MenuView({ restaurantName, currency, categories }: { restaurantN
   }, [filtered]);
 
   useEffect(() => {
-    tabsRef.current?.querySelector<HTMLElement>(`[data-cat="${active}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    tabsRef.current?.querySelector<HTMLElement>(`[data-cat="${active}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [active]);
 
   const popular = categories.flatMap((c) => c.items).filter((i) => i.popular && i.available && i.image).slice(0, 8);
 
   return (
     <div>
+      <header className="px-5 pt-7">
+        <p className="text-sm font-medium text-fg-2">{restaurantName}</p>
+        <h1 className="mt-1 text-4xl font-semibold tracking-tight [font-family:var(--display)]">Menu</h1>
+      </header>
       <div className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
         <div className="flex items-center gap-2 px-4 pb-2 pt-4">
           <label className="relative flex-1">
@@ -94,7 +98,7 @@ export function MenuView({ restaurantName, currency, categories }: { restaurantN
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search"
+              placeholder="Search menu"
               type="search"
               className="h-11 w-full rounded-[12px] border border-line-strong bg-surface pl-9 pr-9 text-[16px] placeholder:text-fg-3 focus:border-brand focus:outline-none"
             />
@@ -117,17 +121,16 @@ export function MenuView({ restaurantName, currency, categories }: { restaurantN
             Veg only
           </button>
         </div>
-        <div ref={tabsRef} role="tablist" aria-label="Categories" className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
+        <div ref={tabsRef} role="group" aria-label="Categories" className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
           {filtered.map((c) => (
             <button
               key={c.id}
               data-cat={c.id}
-              role="tab"
-              aria-selected={active === c.id}
+              aria-pressed={active === c.id}
               type="button"
               onClick={() => {
                 const el = document.getElementById(`cat-${c.id}`);
-                if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 112, behavior: "smooth" });
+                if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 112, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
               }}
               className={cn("relative h-9 shrink-0 cursor-pointer rounded-full px-3.5 text-[14px] transition-colors", active === c.id ? "text-brand-ink" : "text-fg-2")}
             >
@@ -137,6 +140,16 @@ export function MenuView({ restaurantName, currency, categories }: { restaurantN
           ))}
         </div>
       </div>
+
+      {(q || vegOnly) && (
+        <div className="flex items-center justify-between gap-2 px-5 pt-4">
+          <span role="status" className="text-fg-2">Matches ({filtered.reduce((n, c) => n + c.items.length, 0)})</span>
+          <button type="button" className="min-h-10 cursor-pointer font-medium underline underline-offset-4"
+            onClick={() => { setQ(""); setVegOnly(false); }}>
+            Clear filters
+          </button>
+        </div>
+      )}
 
       {!q && !vegOnly && popular.length > 0 && (
         <section aria-labelledby="pop-h" className="pt-5">
@@ -168,22 +181,22 @@ export function MenuView({ restaurantName, currency, categories }: { restaurantN
       ) : (
         filtered.map((c) => (
           <section key={c.id} id={`cat-${c.id}`} aria-labelledby={`h-${c.id}`} className="scroll-mt-28 pt-6">
-            <h2 id={`h-${c.id}`} className="px-5 text-[20px] leading-6" style={{ fontFamily: "var(--display)", fontWeight: 500 }}>
+            <h2 id={`h-${c.id}`} className="px-5 text-[24px] leading-7" style={{ fontFamily: "var(--display)", fontWeight: 500 }}>
               {c.name}
             </h2>
             {c.description && <p className="mt-1 px-5 text-[13px] text-fg-2">{c.description}</p>}
-            <ul className="mt-2 divide-y divide-line">
+            <ul className="mx-4 mt-3 grid gap-3 sm:grid-cols-2">
               {c.items.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => setOpen(i)} className={cn("flex w-full cursor-pointer gap-4 px-5 py-4 text-left transition-colors active:bg-raised", !i.available && "opacity-55")}>
+                  <button type="button" onClick={() => setOpen(i)} className={cn("flex h-full w-full cursor-pointer gap-3 rounded-[18px] border border-line bg-surface p-4 text-left shadow-sm transition-colors hover:border-brand active:bg-raised", !i.available && "opacity-55")}>
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
+                      <span className="flex flex-wrap items-center gap-2">
                         <DietMark diet={i.diet} />
                         {i.recommended && <span className="inline-flex items-center gap-1 text-[12px] text-brand"><ThumbsUp className="size-3" strokeWidth={1.5} />Recommended</span>}
                         {i.popular && !i.recommended && <span className="inline-flex items-center gap-1 text-[12px] text-fg-2"><Sparkles className="size-3" strokeWidth={1.5} />Popular</span>}
                       </span>
                       <span className="mt-1 block text-[16px] font-medium leading-[21px]">{i.name}</span>
-                      <span className="tnum mt-0.5 block text-[14px]">
+                      <span className="tnum mt-1 block text-[14px] font-semibold">
                         {i.variants.length ? `from ${money(Math.min(...i.variants.map((v) => v.priceMinor)))}` : money(i.priceMinor)}
                       </span>
                       {i.description && <span className="mt-1 line-clamp-2 block text-[13px] leading-[18px] text-fg-2">{i.description}</span>}

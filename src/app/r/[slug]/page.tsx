@@ -44,7 +44,7 @@ export default async function PortalHome({ params, searchParams }: { params: Pro
     <>
       <Track slug={slug} type="portal.visit" />
       <header className="relative">
-        <div className={`relative overflow-hidden bg-brand ${cover ? "h-[220px]" : "brand-hero h-[160px]"}`}>
+        <div className={`relative overflow-hidden bg-brand ${cover ? "h-[220px]" : "brand-hero h-[150px] sm:h-[185px]"}`}>
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
@@ -52,7 +52,7 @@ export default async function PortalHome({ params, searchParams }: { params: Pro
           {cover && <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_35%,rgb(0_0_0/0.55))]" />}
         </div>
         <div className="relative -mt-12 px-5">
-          <div className="flex items-end justify-between gap-3">
+          <div className="flex items-end gap-3">
             <div className="grid size-[84px] shrink-0 place-items-center overflow-hidden rounded-[20px] border-4 border-bg bg-surface shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)]">
               {logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -61,14 +61,17 @@ export default async function PortalHome({ params, searchParams }: { params: Pro
                 <span className="text-[30px] font-medium text-brand" style={{ fontFamily: "var(--display)" }}>{restaurant.name.slice(0, 1)}</span>
               )}
             </div>
+            {s?.welcomeTitle && s.welcomeTitle !== "Welcome" && (
+              <p className="mb-1 min-w-0 flex-1 text-[16px] font-semibold">{restaurant.name}</p>
+            )}
             {table?.tableLabel && (
-              <div className="mb-1 flex flex-col items-end gap-1">
+              <div className="mb-1 ml-auto flex flex-col items-end gap-1">
                 <span className="chit chit-lg !text-[17px] !leading-6">Table {table.tableLabel}</span>
                 {table.branchName && portal.branches.length > 1 && <span className="text-[12px] text-fg-3">{table.branchName}</span>}
               </div>
             )}
           </div>
-          <h1 className="mt-4 text-[30px] leading-[1.1] tracking-[-0.015em]" style={{ fontFamily: "var(--display)", fontWeight: 500 }}>
+          <h1 className="mt-4 text-[34px] leading-[1.1] tracking-[-0.015em]" style={{ fontFamily: "var(--display)", fontWeight: 500 }}>
             {s?.welcomeTitle && s.welcomeTitle !== "Welcome" ? s.welcomeTitle : `Welcome to ${restaurant.name}`}
           </h1>
           {s?.welcomeMessage && <p className="mt-2 text-[15px] leading-6 text-fg-2">{s.welcomeMessage}</p>}
@@ -90,17 +93,17 @@ export default async function PortalHome({ params, searchParams }: { params: Pro
             <Link
               key={t.href}
               href={t.href}
-              className={`group flex rounded-[16px] p-4 transition-[transform,border-color] duration-150 active:scale-[0.98] ${
+              className={`group flex min-w-0 gap-2 rounded-[20px] p-5 shadow-sm hover:-translate-y-0.5 transition-[transform,border-color] duration-150 active:scale-[0.98] ${
                 lead
                   ? "col-span-2 min-h-[88px] flex-row items-center bg-brand text-brand-ink"
                   : wide
                     ? "col-span-2 flex-row items-center border border-line bg-surface hover:border-line-strong"
-                    : "min-h-[112px] flex-col justify-between border border-line bg-surface hover:border-line-strong"
+                    : "min-h-[136px] flex-col justify-between border border-line bg-surface hover:border-line-strong"
               }`}
             >
-              <t.icon className={`size-6 shrink-0 ${lead ? "" : "text-brand"}`} strokeWidth={1.5} aria-hidden />
-              <span className={lead || wide ? "ml-4 flex-1 first:ml-0" : ""}>
-                <span className="block text-[16px] font-medium leading-5">{t.title}</span>
+              <t.icon className={`size-11 shrink-0 rounded-[14px] p-2.5 ${lead ? "bg-brand-ink/15" : "bg-brand/10 text-brand"}`} strokeWidth={1.5} aria-hidden />
+              <span className={lead || wide ? "ml-1 min-w-0 flex-1" : ""}>
+                <span className="block text-[17px] font-semibold leading-5">{t.title}</span>
                 <span className={`mt-0.5 block text-[13px] leading-[18px] ${lead ? "opacity-80" : "text-fg-2"}`}>{t.sub}</span>
               </span>
               {(lead || wide) && <ChevronRight className={`size-5 ${lead ? "opacity-80" : "text-fg-3"}`} strokeWidth={1.5} aria-hidden />}

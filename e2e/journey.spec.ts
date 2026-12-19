@@ -26,6 +26,17 @@ test("restaurant setup through a guest's verified visit and follow-up", async ({
   await staff.getByRole("button", { name: "Start 14-day trial" }).click();
   await expect(staff.getByRole("heading", { name: "Your restaurant is set up" })).toBeVisible();
 
+  const desktop = staff.viewportSize()!;
+  await staff.setViewportSize({ width: 390, height: 844 });
+  const trigger = staff.getByRole("button", { name: "Open menu" });
+  await trigger.focus();
+  await staff.keyboard.press("Enter");
+  const drawer = staff.getByRole("dialog", { name: "Menu" });
+  await expect(drawer.getByRole("link", { name: "Overview" })).toBeVisible();
+  await staff.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await staff.setViewportSize(desktop);
+
   // 3–5. Branch exists by default; create a table and get its QR
   await staff.goto("/app/tables");
   await staff.getByRole("button", { name: "Add table" }).first().click();
@@ -70,6 +81,13 @@ test("restaurant setup through a guest's verified visit and follow-up", async ({
   await expect(guest.getByRole("heading", { name: `Welcome to ${owner.restaurant}` })).toBeVisible();
   await expect(guest.getByText("Table 9", { exact: true })).toBeVisible();
   await guest.getByRole("link", { name: /Menu/ }).first().click();
+  await expect(guest.getByText("Filter coffee").first()).toBeVisible();
+
+  const search = guest.getByRole("searchbox", { name: "Search the menu" });
+  await search.fill("no matching dishes");
+  await expect(guest.getByText("Nothing matches that")).toBeVisible();
+  await guest.getByRole("button", { name: "Clear filters" }).click();
+  await expect(search).toHaveValue("");
   await expect(guest.getByText("Filter coffee").first()).toBeVisible();
 
   // Joining rewards: no points from scanning or registering
