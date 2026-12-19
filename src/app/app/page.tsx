@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowUpRight, CalendarDays, ReceiptText, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { asc } from "drizzle-orm";
 import { requireRestaurant } from "@/server/auth/context";
@@ -21,16 +22,16 @@ function delta(now: number, before: number) {
 
 function Stat({ label, value, sub, kind = "measured", note, href }: { label: string; value: string; sub?: string; kind?: "measured" | "estimated" | "unavailable"; note?: string; href?: string }) {
   const body = (
-    <div className="flex h-full flex-col gap-2 px-5 py-4">
-      <div className="flex items-center justify-between gap-2">
+    <div className="flex h-full flex-col gap-2 px-3 py-4 wrap-anywhere sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="text-[13px] text-fg-2">{label}</span>
         <Provenance kind={kind} note={note} />
       </div>
-      <span className={cn("tnum font-medium tracking-[-0.01em]", kind === "unavailable" ? "text-[18px] leading-8 text-fg-3" : "text-[28px] leading-8")}>{value}</span>
+      <span className={cn("tnum font-semibold tracking-[-0.04em]", kind === "unavailable" ? "text-[18px] leading-8 text-fg-3" : "text-[26px] leading-8 sm:text-[32px] sm:leading-9")}>{value}</span>
       {sub && <span className="text-[12px] text-fg-3">{sub}</span>}
     </div>
   );
-  return <Card className="transition-colors hover:border-line-strong">{href ? <Link href={href} className="block h-full">{body}</Link> : body}</Card>;
+  return <Card className="transition-colors hover:border-line-strong">{href ? <Link href={href} className="block h-full rounded-[18px] transition-colors hover:bg-accent-soft">{body}</Link> : body}</Card>;
 }
 
 const EVENT_LABEL: Record<string, string> = {
@@ -63,10 +64,24 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   });
 
   const greeting = sp.welcome ? "Your restaurant is set up" : ctx.restaurant.name;
+  const quickActions = (
+    <nav aria-label="Quick actions" className="mb-6 flex flex-wrap items-center gap-2">
+      {ctx.can("loyalty.transact") && ctx.has("loyalty") && (
+        <Link className="quick-action bg-[#253f34] text-white" href="/app/till"><ReceiptText size={17}/> Open till</Link>
+      )}
+      {ctx.can("reservations.view") && ctx.has("reservations") && (
+        <Link className="quick-action bg-surface" href="/app/reservations"><CalendarDays size={17}/> Reservations</Link>
+      )}
+      <Link className="quick-action bg-surface" href={`/r/${ctx.restaurant.slug}`} target="_blank" rel="noopener">
+        <Smartphone size={17}/> Guest portal <ArrowUpRight className="hidden sm:block" size={15}/>
+      </Link>
+    </nav>
+  );
   if (!canAnalytics || !data.now || !data.prev) {
     return (
       <>
-        <PageHeader title={greeting} description="Use the menu on the left to get to your work for today." />
+        <PageHeader title={greeting} description="Choose a task or open the menu for more tools." />
+        {quickActions}
         <Card><p className="px-5 py-5 text-[14px] text-fg-2">Your role does not include business figures. Ask the owner if you need them.</p></Card>
       </>
     );
@@ -86,6 +101,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         description={sp.welcome ? "Next: add your tables, publish the menu, then print the table cards." : `Last ${range.days} days${branchId ? ` at ${data.branches.find((b) => b.id === branchId)?.name}` : " across all branches"}.`}
         actions={<Filters range={range.key} branch={branchId} branches={data.branches} />}
       />
+
+      {quickActions}
 
       {sp.welcome && (
         <Card className="mb-6">
@@ -108,7 +125,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <Stat label="Portal visitors" value={formatNumber(v("visitors"))} sub={delta(v("visitors"), pv("visitors"))} note="Unique devices that opened the portal" />
         <Stat label="Table code opens" value={formatNumber(v("scans"))} sub={`${formatNumber(v("nfc_scans"))} by NFC tap · ${delta(v("scans"), pv("scans"))}`} href="/app/tables" />
         <Stat label="Verified visits" value={formatNumber(v("verified_visits"))} sub={delta(v("verified_visits"), pv("verified_visits"))} note="Bills recorded and completed reservations" />
@@ -157,7 +174,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <Stat label="New guests" value={formatNumber(v("new_customers"))} sub={`${formatNumber(v("members"))} rewards members in total`} href="/app/customers" />
         <Stat label="Reservations" value={formatNumber(v("reservations"))} sub={`${v("no_shows")} no-shows`} href="/app/reservations" />
         <Stat

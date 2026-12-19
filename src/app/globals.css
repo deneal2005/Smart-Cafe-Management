@@ -128,16 +128,6 @@ body {
   letter-spacing: 0.08em;
 }
 
-/* Portal header when a restaurant has no cover photo: the brand colour with soft accent
-   light and a faint dot grain, so the page never opens on a flat block. */
-.brand-hero {
-  background-image:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--brand-accent) 38%, transparent) 0%, transparent 60%),
-    radial-gradient(80% 70% at 0% 100%, color-mix(in oklab, var(--brand-ink) 14%, transparent) 0%, transparent 70%),
-    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--brand-ink) 16%, transparent) 1px, transparent 1.5px);
-  background-size: auto, auto, 14px 14px;
-}
-
 /* Perforated edge used on receipts and the printable table card. */
 .perforation {
   background-image: radial-gradient(circle at 6px 6px, var(--bg) 3.5px, transparent 4px);
@@ -174,5 +164,150 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+.house {
+  background: #fff8eb;
+  color: #281b14;
+  --accent: #b03614;
+}
+.house-wrap {
+  width: min(88%, 1240px);
+  margin-inline: auto;
+}
+.house a:not(.house-btn):hover { text-decoration: underline; text-underline-offset: 5px; }
+.house-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 24px;
+  min-height: 54px;
+  border: 1.5px solid #281b14;
+  border-radius: 100px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform .2s, box-shadow .2s;
+}
+.house-btn.dark { background: #281b14; color: white; min-height: 44px; padding-inline: 20px; font-size: 14px; }
+.house-btn.hot { background: #ff6334; color: #241308; border-color: transparent; }
+.house-btn:hover { transform: translateY(-3px); box-shadow: 0 4px #281b14; }
+.house-btn.dark:hover { box-shadow: 0 4px #ff6334; }
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  padding-block: clamp(54px,6vw,100px) clamp(68px,7vw,115px);
+}
+.house-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  font: 500 12px/1.5 var(--font-mono);
+  letter-spacing: .08em;
+}
+.house-label span { width: 10px; height: 10px; border-radius: 100%; background: #f55221; }
+.house h1, .house h2, .house h3 {
+  font-family: var(--font-serif);
+  font-weight: 550;
+  line-height: 1.04;
+  letter-spacing: -.06em;
+}
+.house h1 { font-size: min(6.15vw,87px); margin: 24px 0 30px; }
+.house h1 em { color: #d94011; font-weight: 520; }
+.hero-copy { max-width: 490px; color: #584c41; font-size: clamp(17px,1.32vw,20px); line-height: 1.6; }
+.house h2 { font-size: clamp(38px,4vw,60px); }
+.house h3 { font-size: 26px; letter-spacing: -.035em; }
+.house :is(article,li) p { font-size: 16px; line-height: 1.6; }
+.ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 26px 12px;
+  border-block: 1.5px solid;
+  background: #ffe0ae;
+  font: 550 clamp(17px,1.6vw,26px)/1.2 var(--font-serif);
+  letter-spacing: -.035em;
+}
+.ribbon span { display: flex; align-items: center; gap: 1.5vw; }
+.ribbon svg { color: #db471a; }
+@media(max-width: 960px) {
+  .hero { grid-template-columns: 1fr; padding-block: 40px 15px; }
+  .house h1 { font-size: min(11.5vw,86px); }
+  .hero img { width: min(100%,460px); margin: 20px auto 0; }
+  .hero-copy { max-width: 620px; }
+}
+@media(max-width: 540px) {
+  .house-wrap { width: 90%; }
+  .house header { font-size: 13px; }
+  .house-btn, .house-btn.dark { font-size: 13px; padding-inline: 14px; gap: 6px; }
+  .house-btn.dark { min-height: 40px; }
+  .house-btn.dark svg { display: none; }
+  .house-label { font-size: 10px; }
+  .house h1 { margin: 20px 0; }
+  .hero-copy { font-size: 16px; }
+  .ribbon { font-size: 15px; gap: 12px; }
+}
+
+.account {
+  --accent: #35251b;
+  --accent-hover: #513828;
+  --accent-ink: #a93916;
+  --text: #281b14;
+}
+.account h1 { font: 550 38px/1.1 var(--font-serif); letter-spacing: -.045em; }
+.account input:not([type=checkbox]), .account button[type=submit] { min-height: 46px; border-radius: 12px; }
+@media (max-width: 380px) {
+  .house header > a { font-size: 21px; gap: 4px; }
+  .house header > div { gap: 10px; }
+  .house header .house-btn { padding-inline: 10px; }
+  .house header a { white-space: nowrap; }
+  .hero .house-btn { flex: 1 0 100%; min-height: 46px; }
+}
+
+.guest {
+  --bg: #fffcf6;
+  --raised: color-mix(in srgb, var(--brand) 8%, #fffcf6);
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+.brand-hero {
+  background-image: radial-gradient(ellipse at center, transparent 38%, #0001);
+  background-size: auto;
+}
+.brand-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52%;
+  background: repeating-linear-gradient(90deg, var(--brand) 0 6.25%, #fff5db 6.25% 12.5%);
+  mask: radial-gradient(50% 26% at 50% 74%, black 98%, transparent) 0 0 / 6.25% 100% repeat-x,
+        linear-gradient(black 74%, transparent 74%);
+  filter: brightness(1.18);
+}
+
+.quick-action {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding-inline: 16px;
+  border: 1px solid var(--line);
+  font-weight: 550;
+  transition: box-shadow .2s, transform .2s;
+}
+.quick-action:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+@media (max-width: 639px) {
+  .quick-action {
+    flex: 1;
+    flex-direction: column;
+    padding: 12px 2px;
+    font-size: 12px;
+    gap: 4px;
   }
 }

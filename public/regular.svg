@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 510" fill="#fff9ec" stroke="#251b15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+ <path id="shine" d="M0-25Q3-3 19 0Q3 3 0 25Q-3 3-19 0Q-3-3 0-25Z" stroke-width="3"/>
+ <g id="shoe">
+  <path d="M0 0l-9 27 46 5 1-30" />
+  <path d="M-14 14Q-24 30-25 56Q-24 62-12 63L81 62Q99 61 95 44C92 23 69 19 49 24Q39 23 41 13Q42 5 32 6L19 10Q12 24-14 14Z" fill="#ff5928"/>
+  <path d="M-24 51Q22 55 95 47L95 56Q94 63 81 64L-19 65Q-27 65-24 51Z"/>
+  <path d="M59 51Q59 28 74 24Q92 28 95 47Z"/>
+  <path d="M28 15l-8 13m22-8-8 12m16-7-5 9" fill="none" stroke="#fff9ec" stroke-width="6"/>
+  <path d="M-8 34h11" />
+ </g>
+</defs>
+<ellipse cx="288" cy="466" rx="203" ry="12" fill="#251b15" stroke="none"/>
+<g fill="none" stroke-width="24">
+ <path d="M309 312Q311 367 395 366L425 330"/>
+ <path d="M254 314Q246 368 177 418"/>
+ <path d="M221 219C171 212 171 321 99 236"/>
+ <path d="M382 190Q466 173 477 265"/>
+</g>
+<use href="#shoe" transform="translate(425 327) rotate(-65) scale(-1 1)"/>
+<use href="#shoe" transform="translate(178 403) scale(-1 1)"/>
+<g transform="rotate(9 300 203)">
+ <path d="M385 147C510 72 492 269 384 251L384 221C452 230 461 129 389 180Z"/>
+ <path d="M182 139Q186 291 244 313L247 326Q293 347 352 326L355 312Q414 280 421 139Z" fill="#ff602d"/>
+ <path d="M244 313Q301 331 355 312" fill="none"/>
+ <ellipse cx="301" cy="138" rx="120" ry="27"/>
+ <ellipse cx="301" cy="145" rx="103" ry="17" fill="#251b15"/>
+ <path d="M212 146q28-12 61-9" stroke="#fff9ec" stroke-width="3"/>
+ <path d="M221 197q6-12 17-11m41-2q12-5 20 6" fill="none"/>
+ <g fill="#251b15"><ellipse cx="236" cy="219" rx="7" ry="15"/><ellipse cx="288" cy="219" rx="7" ry="15"/></g>
+ <path d="M257 222q-18 13 2 18M229 253Q267 306 310 241m-88 17 13-10m68-11 14 8" fill="none"/>
+ <path d="M212 239l-4 9m13-9-4 8m106-22-4 10m14-11-4 9" stroke-width="3"/>
+ <path d="M391 183q-4 49-24 79" stroke="#fff3d9" stroke-width="8"/>
+</g>
+<g fill="none">
+ <path d="M270 102C288 81 241 75 269 49M305 99C332 67 277 65 310 24M340 102C366 76 317 68 346 47"/>
+ <path d="M451 118l16-17m-6 33 27-9M487 402l36 2m-47 14 31 4M92 363l51-2m-22 17 25-5"/>
+</g>
+<!-- tray hand -->
+<path d="M87 238Q56 230 51 210Q47 197 63 202L82 212Q79 186 101 191L137 191Q143 201 119 206Q108 213 112 229Z"/>
+<rect x="80" y="227" width="43" height="18" rx="9" transform="rotate(-22 102 236)"/>
+<path d="M20 181H179Q174 194 160 194H40Q26 194 20 181Z" fill="#251b15"/>
+<!-- croissant -->
+<g fill="#ffb141">
+ <path d="M36 179Q44 123 104 126Q148 125 166 178L144 179Q105 151 59 179Z"/>
+ <path d="M48 148Q57 124 83 128L88 166L66 177Z"/>
+ <path d="M115 127Q136 123 150 146L130 176L108 165Z"/>
+ <path d="M73 128Q93 112 124 126L114 167Q96 163 86 168Z"/>
+ <path d="M92 134l10-2m-39 15 5-4m62 0 4 6" stroke="#fff9ec" stroke-width="4"/>
+</g>
+<!-- gloved hand -->
+<rect x="453" y="250" width="48" height="20" rx="10" transform="rotate(-10 477 260)"/>
+<path d="M464 270Q438 284 445 307Q451 318 463 304Q469 322 491 318Q515 313 508 292Q505 280 489 266Z"/>
+<path d="M463 304l1-10m13 22-2-13m19 11-4-14" fill="none"/>
+<g fill="#ff602d"><use href="#shine" x="163" y="76"/><use href="#shine" x="520" y="199"/><use href="#shine" x="70" y="317"/></g>
+<g fill="#251b15"><use href="#shine" transform="translate(198 51) scale(.48)"/><use href="#shine" transform="translate(539 164) scale(.55)"/><use href="#shine" transform="translate(348 408) scale(.68)"/></g>
+</svg>
